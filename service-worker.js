@@ -1,9 +1,10 @@
-const CACHE_NAME = "miaad-eg-v1";
+const CACHE_NAME = "miaad-eg-v2";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./app.html",
   "./manifest.webmanifest",
+  "./icons/icon-artwork.svg",
   "./fonts/Cairo-Variable.ttf",
   "./icons/icon-192.png",
   "./icons/icon-512.png"
