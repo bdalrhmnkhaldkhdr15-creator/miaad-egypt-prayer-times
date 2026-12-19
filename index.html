@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F8F6EF">
+  <meta name="description" content="مِيعاد، مواقيت الصلاة في مصر بدقة، مع اتجاه القبلة والتقويم الهجري.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="مِيعاد | صلاتك في وقتها">
+  <meta property="og:description" content="مواقيت الصلاة المصرية، القبلة، والتقويم الهجري في تجربة عربية هادئة.">
+  <link rel="icon" href="./icons/icon-192.png" type="image/png">
+  <title>مِيعاد | صلاتك في وقتها</title>
+  <style>
+    @font-face { font-family:"Cairo"; src:url("./fonts/Cairo-Variable.ttf") format("truetype"); font-style:normal; font-weight:200 1000; font-display:swap; }
+    :root { color-scheme: light; --green:#145C45; --deep:#104633; --cream:#F8F6EF; --gold:#C6A45C; --ink:#20372F; --muted:#78857D; --line:#E8E8DF; --soft:#EFF2EA; font-family:"Cairo",system-ui,-apple-system,"Segoe UI",sans-serif; font-synthesis:none; text-rendering:optimizeLegibility; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-width:320px; color:var(--ink); background:radial-gradient(ellipse at 86% 4%,rgba(216,224,207,.4),transparent 28rem),var(--cream); }
+    a { color:inherit; text-decoration:none; }
+    a:focus-visible { outline:3px solid rgba(198,164,92,.7); outline-offset:4px; }
+    .container { width:min(1100px,calc(100% - 48px)); margin-inline:auto; }
+    .header { height:76px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid rgba(20,92,69,.11); }
+    .brand { display:flex; align-items:center; gap:11px; }
+    .brand-mark { width:40px; height:40px; display:grid; place-items:center; border-radius:14px 14px 14px 5px; background:var(--green); color:white; font:1.35rem Georgia,serif; }
+    .brand-name { font:800 1.24rem "Cairo",sans-serif; }
+    .brand-subtitle { margin-top:-4px; color:var(--muted); font-size:.67rem; }
+    .header-link { color:var(--green); font-size:.82rem; font-weight:750; }
+    .hero { position:relative; min-height:482px; margin:28px 0 0; padding:60px 62px; display:grid; grid-template-columns:minmax(0,1.15fr) minmax(270px,.72fr); align-items:center; gap:34px; overflow:hidden; border:1px solid rgba(198,164,92,.28); border-radius:23px; color:white; background:linear-gradient(112deg,#104633,#145C45 70%,#1a694f); isolation:isolate; }
+    .hero::after { content:""; position:absolute; z-index:-1; left:-120px; top:-230px; width:440px; height:440px; border:1px solid rgba(230,216,178,.15); border-radius:50%; box-shadow:0 0 0 28px transparent,0 0 0 29px rgba(230,216,178,.08),0 0 0 63px transparent,0 0 0 64px rgba(230,216,178,.06); }
+    .kicker { color:#D9DFC9; font-size:.82rem; font-weight:700; }
+    h1 { max-width:600px; margin:18px 0 13px; font:800 clamp(2.5rem,5vw,4rem)/1.22 "Cairo",sans-serif; letter-spacing:-.04em; }
+    .hero-copy>p { max-width:535px; margin:0; color:#D7E1D9; font-size:.96rem; line-height:2; }
+    .actions { margin-top:27px; display:flex; flex-wrap:wrap; gap:11px; }
+    .button { min-height:48px; padding:0 21px; display:inline-flex; align-items:center; justify-content:center; gap:8px; border:1px solid transparent; border-radius:12px; font-size:.84rem; font-weight:800; transition:transform .18s,background .18s; }
+    .button:hover { transform:translateY(-2px); }
+    .button-primary { color:var(--deep); background:#E8DDBD; }
+    .button-primary:hover { background:#F1E8CF; }
+    .button-quiet { color:white; border-color:#ffffff55; }
+    .button-quiet:hover { background:#ffffff0d; }
+    .hero-note { margin-top:15px; color:#BDCFBF; font-size:.71rem; }
+    .preview { position:relative; justify-self:center; width:255px; padding:12px; border:1px solid #ffffff50; border-radius:32px; color:var(--ink); background:#F3F4EC; box-shadow:0 25px 55px #102e2450; transform:rotate(-2deg); }
+    .preview-inner { min-height:345px; padding:17px 14px; border-radius:23px; background:var(--cream); }
+    .preview-top { display:flex; align-items:center; justify-content:space-between; font-size:.68rem; }
+    .preview-top strong { font-size:.93rem; }
+    .preview-date { color:var(--muted); font-size:.57rem; }
+    .preview-card { margin-top:16px; padding:14px; border-radius:13px; color:white; background:var(--deep); }
+    .preview-card small { color:#D6DDCE; font-size:.6rem; }
+    .preview-next { margin-top:3px; font-size:1.08rem; font-weight:800; }
+    .preview-countdown { margin-top:8px; direction:ltr; text-align:left; color:#E9D499; font-size:1.18rem; font-weight:800; }
+    .preview-list { margin-top:10px; display:grid; gap:6px; }
+    .preview-row { padding:8px 10px; display:flex; justify-content:space-between; border:1px solid var(--line); border-radius:9px; background:white; font-size:.62rem; }
+    .preview-row.active { border-color:#CCB57A; color:var(--green); background:#EDF1E7; font-weight:800; }
+    .preview-row span:last-child { direction:ltr; }
+    .section { padding:74px 0; }
+    .section-intro { max-width:620px; margin:0 auto 30px; text-align:center; }
+    .section-intro small { color:#698274; font-size:.75rem; font-weight:800; }
+    .section-intro h2 { margin:8px 0; font-size:clamp(1.7rem,3vw,2.3rem); font-weight:800; }
+    .section-intro p { margin:0; color:var(--muted); font-size:.83rem; line-height:1.9; }
+    .features { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+    .feature { min-height:180px; padding:22px; border:1px solid var(--line); border-radius:15px; background:#fffefa; }
+    .feature-mark { width:40px; height:40px; display:grid; place-items:center; border-radius:12px; color:var(--green); background:var(--soft); font-size:1.1rem; }
+    .feature h3 { margin:14px 0 7px; font-size:.99rem; font-weight:800; }
+    .feature p { margin:0; color:var(--muted); font-size:.76rem; line-height:1.9; }
+    .install { margin-bottom:62px; padding:30px 34px; display:flex; align-items:center; justify-content:space-between; gap:20px; border:1px solid #DEE5D8; border-radius:17px; background:linear-gradient(110deg,#EEF2E9,#FAF8F1); }
+    .install h2 { margin:0 0 6px; font-size:1.36rem; font-weight:800; }
+    .install p { max-width:610px; margin:0; color:#68766D; font-size:.77rem; line-height:1.9; }
+    .button-green { flex:0 0 auto; color:white; background:var(--green); }
+    .button-green:hover { background:var(--deep); }
+    footer { padding:20px 0 25px; border-top:1px solid var(--line); color:#879188; text-align:center; font-size:.69rem; }
+    footer a { color:var(--green); font-weight:700; }
+    @media(max-width:760px) { .hero { padding:45px 35px; grid-template-columns:minmax(0,1fr) minmax(230px,.72fr); gap:15px; } .preview { width:225px; } .features { grid-template-columns:1fr 1fr; } .feature:last-child { grid-column:1/-1; } }
+    @media(max-width:560px) { .container { width:calc(100% - 32px); } .header { height:67px; } .hero { margin-top:16px; padding:31px 22px 24px; grid-template-columns:1fr; gap:24px; } h1 { font-size:clamp(2.15rem,10vw,3rem); } .hero-copy>p { font-size:.86rem; } .actions { flex-direction:column; } .button { width:100%; } .hero-note { text-align:center; } .preview { width:min(250px,84vw); } .section { padding:58px 0; } .features { grid-template-columns:1fr; } .feature:last-child { grid-column:auto; } .feature { min-height:0; } .install { margin-bottom:42px; padding:23px 20px; align-items:stretch; flex-direction:column; } }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition-duration:.01ms!important; } }
+  </style>
+</head>
+<body>
+  <header class="header container">
+    <a class="brand" href="./" aria-label="مِيعاد، الصفحة الرئيسية">
+      <span class="brand-mark" aria-hidden="true">م</span>
+      <span><span class="brand-name">مِيعاد</span><span class="brand-subtitle" style="display:block">صلاتك في وقتها.. وطمأنينة في يومك</span></span>
+    </a>
+    <a class="header-link" href="./app.html">افتح التطبيق ←</a>
+  </header>
+  <main>
+    <section class="hero container">
+      <div class="hero-copy">
+        <div class="kicker">صلاتك في وقتها.. وطمأنينة في يومك</div>
+        <h1>مواقيت صلاتك، في مِيعادها.</h1>
+        <p>مواقيت صلاة محسوبة لمدينتك في مصر، وعدّ تنازلي للصلاة القادمة، واتجاه القبلة والتقويم الهجري؛ في تجربة عربية هادئة وسهلة.</p>
+        <div class="actions">
+          <a class="button button-primary" href="./app.html">افتح مِيعاد الآن <span aria-hidden="true">←</span></a>
+          <a class="button button-quiet" href="#المميزات">اكتشف المميزات</a>
+        </div>
+        <p class="hero-note">حساب محلي وفق طريقة الهيئة المصرية العامة للمساحة · يدعم التثبيت على الهاتف.</p>
+      </div>
+      <div class="preview" aria-label="معاينة شاشة مواقيت الصلاة">
+        <div class="preview-inner">
+          <div class="preview-top"><strong>مِيعاد</strong><span class="preview-date">التاريخ الهجري</span></div>
+          <div class="preview-card"><small>الصلاة القادمة</small><div class="preview-next">حسب مدينتك</div><div class="preview-countdown">--:--:--</div></div>
+          <div class="preview-list">
+            <div class="preview-row"><span>الفجر</span><span>يُحسب لمدينتك</span></div>
+            <div class="preview-row"><span>الشروق</span><span>يُحسب لمدينتك</span></div>
+            <div class="preview-row"><span>الظهر</span><span>يُحسب لمدينتك</span></div>
+            <div class="preview-row"><span>العصر</span><span>يُحسب لمدينتك</span></div>
+            <div class="preview-row"><span>المغرب</span><span>يُحسب لمدينتك</span></div>
+            <div class="preview-row"><span>العشاء</span><span>يُحسب لمدينتك</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section container" id="المميزات">
+      <div class="section-intro"><small>كل ما تحتاجه، بلا تعقيد</small><h2>عبادة أسهل في يومك</h2><p>صُمّم مِيعاد ليجمع أهم ما تحتاجه للصلاة في مكان واحد، بخط واضح ومعلومات صريحة عن طريقة الحساب.</p></div>
+      <div class="features">
+        <article class="feature"><div class="feature-mark" aria-hidden="true">◷</div><h3>مواقيت محسوبة لمدينتك</h3><p>حساب فلكي محلي وفق زوايا الهيئة المصرية العامة للمساحة، مع مراعاة توقيت القاهرة الصيفي والشتوي.</p></article>
+        <article class="feature"><div class="feature-mark" aria-hidden="true">⌖</div><h3>القبلة والتقويم</h3><p>اعرف اتجاه القبلة من موقعك، وتابع مواقيت الشهر والتاريخ الهجري من داخل التطبيق.</p></article>
+        <article class="feature"><div class="feature-mark" aria-hidden="true">♧</div><h3>مدينتك واختياراتك</h3><p>حدد موقعك أو اختر المحافظة والمدينة يدويًا، واضبط تنبيهات كل صلاة بما يناسبك.</p></article>
+      </div>
+    </section>
+    <section class="install container">
+      <div><h2>مِيعاد أقرب إليك</h2><p>افتح التطبيق من هاتفك وثبّته على الشاشة الرئيسية. تعمل مواقيت الصلاة دون اتصال بعد أول زيارة؛ لكن تنبيهات الصلاة بالخلفية غير مضمونة عند إغلاق التطبيق.</p></div>
+      <a class="button button-green" href="./app.html">انتقل إلى مواقيت الصلاة</a>
+    </section>
+  </main>
+  <footer><div class="container">مِيعاد · صلاتك في وقتها.. وطمأنينة في يومك · <a href="./app.html">افتح التطبيق</a></div></footer>
+</body>
+</html>

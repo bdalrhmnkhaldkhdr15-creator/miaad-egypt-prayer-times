@@ -1,0 +1,829 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F8F6EF">
+  <meta name="description" content="مِيعاد، مواقيت الصلاة في مصر بدقة، مع القبلة والتقويم الهجري.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="مِيعاد">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <title>مِيعاد | مواقيت الصلاة</title>
+  <style>
+    @font-face {
+      font-family: "Cairo";
+      src: url("./fonts/Cairo-Variable.ttf") format("truetype");
+      font-style: normal;
+      font-weight: 200 1000;
+      font-display: swap;
+    }
+    :root {
+      color-scheme: light;
+      --green: #145C45;
+      --green-deep: #104633;
+      --cream: #F8F6EF;
+      --gold: #C6A45C;
+      --white: #FFFFFF;
+      --ink: #20372F;
+      --muted: #78857D;
+      --line: #E8E8DF;
+      --soft: #EFF2EA;
+      --shadow: 0 12px 32px rgba(27, 55, 42, .07);
+      font-family: "Cairo", system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; min-height: 100vh; color: var(--ink); background: var(--cream); }
+    a { color: inherit; text-decoration: none; }
+    button, select, input { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid rgba(198, 164, 92, .65); outline-offset: 3px; }
+    .app { max-width: 1050px; min-height: 100vh; margin: auto; padding: 0 28px 100px; }
+    .topbar { height: 75px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(20, 92, 69, .1); }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-mark { width: 39px; height: 39px; display: grid; place-items: center; border-radius: 14px 14px 14px 5px; background: var(--green); color: white; font: 1.3rem Georgia, serif; }
+    .brand-name { font: 800 1.24rem "Cairo", sans-serif; letter-spacing: -.04em; }
+    .brand-caption { margin-top: -3px; color: var(--muted); font-size: .68rem; }
+    .header-tools { display: flex; align-items: center; gap: 8px; }
+    .city-chip, .icon-button, .install-button { min-height: 39px; border: 1px solid var(--line); border-radius: 22px; background: rgba(255,255,255,.75); color: var(--green); cursor: pointer; }
+    .city-chip { display: inline-flex; align-items: center; gap: 7px; padding: 0 13px; font-size: .76rem; font-weight: 650; }
+    .icon-button { width: 39px; display: grid; place-items: center; }
+    .install-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 11px; color: var(--green); font-size: .72rem; font-weight: 700; }
+    .icon-button:hover, .city-chip:hover, .install-button:hover { background: white; border-color: #d3ddcf; }
+    .screen { display: none; }
+    .screen.active { display: block; animation: appear .24s ease both; }
+    @keyframes appear { from { opacity: .5; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .greeting { margin: 27px 0 16px; }
+    .today-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .date-gregorian { color: #53665C; font-size: .82rem; font-weight: 650; }
+    .date-hijri { color: var(--muted); font-size: .75rem; }
+    .slogan { margin: 10px 0 0; color: #607066; font-size: .88rem; }
+    .next-card { position: relative; overflow: hidden; min-height: 200px; padding: 25px 29px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 18px; border: 1px solid rgba(198,164,92,.32); border-radius: 20px; color: white; background: linear-gradient(115deg, #104633 0%, #145C45 70%, #1a684f 100%); box-shadow: var(--shadow); }
+    .next-card::after { content: ""; position: absolute; width: 260px; height: 260px; left: -85px; top: -158px; border: 1px solid rgba(230,216,178,.18); border-radius: 50%; box-shadow: 0 0 0 24px transparent, 0 0 0 25px rgba(230,216,178,.08); pointer-events: none; }
+    .next-kicker { color: #D8DCCB; font-size: .78rem; font-weight: 650; }
+    .next-name { margin: 5px 0 7px; font-size: clamp(1.7rem, 4vw, 2.45rem); font-weight: 800; line-height: 1.3; }
+    .next-time { color: #E6E9DE; font-size: .87rem; }
+    .countdown-box { min-width: 164px; text-align: left; }
+    .countdown-label { margin-bottom: 5px; color: #CBD9CB; font-size: .7rem; }
+    .countdown { direction: ltr; text-align: left; font-variant-numeric: tabular-nums; color: #F0D99F; font-size: clamp(1.8rem, 4vw, 2.45rem); font-weight: 700; letter-spacing: .025em; }
+    .next-location { margin-top: 9px; color: #C7D6C9; font-size: .72rem; }
+    .section-heading { margin: 24px 0 12px; display: flex; align-items: end; justify-content: space-between; gap: 12px; }
+    .section-heading h2 { margin: 0; font-size: 1.12rem; font-weight: 800; }
+    .section-heading p { margin: 3px 0 0; color: var(--muted); font-size: .72rem; }
+    .link-button { padding: 4px 0; border: 0; background: transparent; color: var(--green); font-size: .75rem; font-weight: 700; cursor: pointer; }
+    .prayer-list { display: grid; gap: 8px; }
+    .prayer-row { min-height: 62px; padding: 10px 16px; display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 14px; border: 1px solid var(--line); border-radius: 13px; background: rgba(255,255,255,.86); transition: .2s ease; }
+    .prayer-row.next { border-color: rgba(198,164,92,.66); background: linear-gradient(100deg, #F5F5EA, #E8F0E9); box-shadow: 0 4px 12px rgba(20,92,69,.055); }
+    .prayer-row.passed { opacity: .66; }
+    .prayer-title { display: flex; align-items: center; gap: 10px; font-size: .85rem; font-weight: 700; }
+    .prayer-symbol { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 10px; background: var(--soft); color: var(--green); font-size: .91rem; }
+    .next .prayer-symbol { background: var(--green); color: #F4E9CA; }
+    .prayer-note { color: var(--muted); font-size: .67rem; }
+    .prayer-time { min-width: 76px; color: var(--ink); text-align: left; direction: ltr; font-size: .92rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .next .prayer-time { color: var(--green); }
+    .sunrise-row { color: var(--muted); }
+    .mini-notice { margin-top: 14px; padding: 12px 14px; display: flex; gap: 10px; border: 1px solid #E5E8DD; border-radius: 12px; color: #657369; background: #F1F2EB; font-size: .72rem; line-height: 1.75; }
+    .mini-notice strong { color: var(--green); }
+    .bottom-nav { position: fixed; right: 0; bottom: 0; left: 0; z-index: 4; padding: 9px 14px max(9px, env(safe-area-inset-bottom)); border-top: 1px solid rgba(41,74,56,.1); background: rgba(255,254,250,.95); backdrop-filter: blur(14px); }
+    .nav-items { max-width: 550px; margin: auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .nav-button { min-height: 55px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border: 0; border-radius: 12px; background: transparent; color: #89938C; font-size: .65rem; cursor: pointer; }
+    .nav-button svg { width: 20px; height: 20px; }
+    .nav-button.active { color: var(--green); background: #EEF2EB; font-weight: 800; }
+    .page-title { margin: 30px 0 5px; font-size: 1.5rem; font-weight: 800; }
+    .page-subtitle { margin: 0 0 20px; color: var(--muted); font-size: .8rem; line-height: 1.8; }
+    .panel { padding: 19px; border: 1px solid var(--line); border-radius: 16px; background: var(--white); box-shadow: 0 5px 18px rgba(27,55,42,.035); }
+    .qibla-layout { display: grid; grid-template-columns: 260px 1fr; align-items: center; gap: 28px; }
+    .compass-wrap { display: grid; place-items: center; padding: 12px; }
+    .compass { position: relative; width: min(250px, 67vw); aspect-ratio: 1; display: grid; place-items: center; border: 1px solid #E2E6DC; border-radius: 50%; background: radial-gradient(circle, white 0 56%, #F2F4EC 56% 100%); box-shadow: inset 0 0 0 8px #fff, 0 8px 25px rgba(27,55,42,.06); }
+    .compass::before { content: ""; position: absolute; inset: 14px; border: 1px dashed #D8DED3; border-radius: 50%; }
+    .compass-center { width: 56px; height: 56px; display: grid; place-items: center; border: 1px solid rgba(198,164,92,.45); border-radius: 50%; color: var(--gold); background: #FFFEFA; font-size: 1.55rem; }
+    .north-label { position: absolute; top: 16px; color: var(--muted); font-size: .67rem; font-weight: 700; }
+    .compass-needle { position: absolute; top: 31px; left: 50%; width: 3px; height: 91px; border-radius: 3px; background: linear-gradient(var(--gold) 0 50%, #D7DED6 50%); transform-origin: 50% 94px; transition: transform .3s ease; }
+    .compass-needle::before { content: ""; position: absolute; top: -1px; left: -5px; border-right: 6px solid transparent; border-bottom: 14px solid var(--gold); border-left: 6px solid transparent; }
+    .bearing-copy { text-align: center; }
+    .bearing-value { margin: 2px 0; color: var(--green); font-size: 2.5rem; font-weight: 800; }
+    .bearing-caption { color: var(--muted); font-size: .78rem; }
+    .qibla-actions { margin-top: 16px; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    .primary-button, .secondary-button { min-height: 42px; padding: 0 16px; border: 1px solid transparent; border-radius: 11px; font-size: .76rem; font-weight: 700; cursor: pointer; }
+    .primary-button { color: white; background: var(--green); }
+    .primary-button:hover { background: var(--green-deep); }
+    .secondary-button { border-color: var(--line); color: var(--green); background: white; }
+    .secondary-button:hover { background: var(--soft); }
+    .table-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 13px; }
+    .month-control { display: flex; align-items: center; gap: 8px; }
+    .month-control button { width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 10px; background: white; color: var(--green); cursor: pointer; }
+    .month-control strong { min-width: 135px; text-align: center; font-size: .84rem; }
+    .table-scroll { overflow: auto; border: 1px solid var(--line); border-radius: 14px; background: white; }
+    table { width: 100%; min-width: 610px; border-collapse: collapse; font-size: .73rem; }
+    th { padding: 11px 9px; background: #EEF2EB; color: #496454; font-weight: 800; white-space: nowrap; }
+    td { padding: 10px 9px; border-top: 1px solid #F0F0E9; text-align: center; white-space: nowrap; }
+    tbody tr.today-row { color: var(--green); background: #F7F7EF; font-weight: 700; }
+    .settings-list { display: grid; gap: 10px; }
+    .setting-row { padding: 14px 15px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border: 1px solid var(--line); border-radius: 13px; background: white; }
+    .setting-main { min-width: 0; }
+    .setting-title { font-size: .82rem; font-weight: 750; }
+    .setting-help { margin-top: 3px; color: var(--muted); font-size: .68rem; line-height: 1.7; }
+    .setting-row select, .select-control { min-width: 145px; max-width: 52%; min-height: 39px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); background: white; font-size: .75rem; }
+    .switch { position: relative; width: 45px; height: 25px; flex: 0 0 auto; }
+    .switch input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .switch span { position: absolute; inset: 0; border-radius: 20px; background: #DADFD8; cursor: pointer; transition: .2s; }
+    .switch span::after { content: ""; position: absolute; top: 3px; right: 3px; width: 19px; height: 19px; border-radius: 50%; background: white; box-shadow: 0 1px 3px #0002; transition: .2s; }
+    .switch input:checked + span { background: var(--green); }
+    .switch input:checked + span::after { right: 23px; }
+    .switch input:focus-visible + span { outline: 3px solid rgba(198,164,92,.65); outline-offset: 3px; }
+    .permission-box { padding: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid rgba(198,164,92,.43); border-radius: 14px; background: #FAF7ED; }
+    .permission-box p { margin: 0; color: #69756B; font-size: .73rem; line-height: 1.7; }
+    .permission-box strong { color: var(--green); }
+    .method-card { margin-top: 14px; padding: 15px; border-radius: 13px; color: #68766C; background: #F1F2EB; font-size: .7rem; line-height: 1.85; }
+    .method-card strong { color: var(--green); }
+    .toast { position: fixed; right: 50%; bottom: 89px; z-index: 10; max-width: calc(100vw - 32px); padding: 11px 17px; border-radius: 24px; color: white; background: #203F31; box-shadow: 0 8px 24px #172f2550; font-size: .76rem; text-align: center; opacity: 0; pointer-events: none; transform: translate(50%, 10px); transition: .2s; }
+    .toast.show { opacity: 1; transform: translate(50%, 0); }
+    .loading-overlay { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: var(--cream); transition: opacity .25s; }
+    .loading-overlay.hidden { opacity: 0; pointer-events: none; }
+    .loading-mark { width: 54px; height: 54px; display: grid; place-items: center; margin: auto; border-radius: 18px 18px 18px 6px; color: white; background: var(--green); font: 1.7rem Georgia,serif; animation: breathe 1.1s ease-in-out infinite alternate; }
+    .loading-text { margin-top: 11px; color: var(--muted); font-size: .77rem; text-align: center; }
+    @keyframes breathe { to { transform: scale(1.06); } }
+    .empty-note { padding: 28px 16px; color: var(--muted); text-align: center; font-size: .8rem; }
+    @media (max-width: 680px) {
+      .app { padding: 0 16px 98px; }
+      .topbar { height: 67px; }
+      .brand-caption { font-size: .62rem; }
+      .header-tools { gap: 5px; }
+      .city-chip { max-width: 115px; padding: 0 9px; overflow: hidden; white-space: nowrap; font-size: .68rem; }
+      .install-button { width: 38px; padding: 0; font-size: 0; }
+      .install-button svg { width: 17px; height: 17px; }
+      .greeting { margin-top: 20px; }
+      .next-card { min-height: 183px; padding: 21px 19px; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+      .countdown-box { min-width: 118px; }
+      .countdown { font-size: 1.7rem; }
+      .prayer-row { padding: 9px 12px; }
+      .prayer-time { min-width: 66px; font-size: .86rem; }
+      .qibla-layout { grid-template-columns: 1fr; gap: 8px; }
+      .compass { width: min(245px, 65vw); }
+      .section-heading { margin-top: 21px; }
+      .permission-box { align-items: stretch; flex-direction: column; }
+      .permission-box button { width: 100%; }
+      .setting-row select, .select-control { min-width: 130px; }
+    }
+    @media (max-width: 390px) {
+      .next-card { grid-template-columns: 1fr; }
+      .countdown-box { display: flex; align-items: center; justify-content: space-between; gap: 9px; text-align: right; }
+      .countdown-label { margin: 0; }
+      .countdown { font-size: 1.65rem; }
+      .next-location { margin: 0; }
+      .date-gregorian { font-size: .75rem; }
+      .date-hijri { font-size: .67rem; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="loading-overlay" id="loading-overlay" aria-hidden="true">
+    <div><div class="loading-mark">م</div><div class="loading-text">مِيعاد · مواقيت الصلاة</div></div>
+  </div>
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="مِيعاد، الرئيسية">
+        <span class="brand-mark" aria-hidden="true">م</span>
+        <span><span class="brand-name">مِيعاد</span><span class="brand-caption" style="display:block">صلاتك في وقتها.. وطمأنينة في يومك</span></span>
+      </a>
+      <div class="header-tools">
+        <button class="city-chip" id="city-button" type="button" aria-label="اختيار المدينة">
+          <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16 8.3c0 4.3-6 9-6 9s-6-4.7-6-9a6 6 0 1 1 12 0Z" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="8" r="2" stroke="currentColor" stroke-width="1.5"/></svg>
+          <span id="city-label">القاهرة</span>
+        </button>
+        <button class="install-button" id="install-button" type="button" aria-label="تثبيت التطبيق" title="تثبيت التطبيق">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3v9m0 0 3.5-3.5M10 12 6.5 8.5M4 13v3h12v-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>تثبيت
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="screen active" id="screen-home" aria-label="الرئيسية">
+        <div class="greeting">
+          <div class="today-line"><span class="date-gregorian" id="gregorian-date"></span><span class="date-hijri" id="hijri-date"></span></div>
+          <p class="slogan">صلاتك في وقتها.. وطمأنينة في يومك</p>
+        </div>
+        <article class="next-card" aria-live="polite">
+          <div>
+            <div class="next-kicker">الصلاة القادمة</div>
+            <h1 class="next-name" id="next-name">الفجر</h1>
+            <div class="next-time" id="next-time"></div>
+          </div>
+          <div class="countdown-box">
+            <div class="countdown-label">الوقت المتبقي</div>
+            <div class="countdown" id="countdown" aria-label="الوقت المتبقي للصلاة">--:--:--</div>
+            <div class="next-location" id="next-location">القاهرة · توقيت مصر</div>
+          </div>
+        </article>
+        <div class="section-heading">
+          <div><h2>مواقيت الصلاة</h2><p id="today-summary">توقيت مدينة القاهرة</p></div>
+          <button class="link-button" id="today-refresh" type="button">تحديث المواقيت</button>
+        </div>
+        <div class="prayer-list" id="prayer-list"></div>
+        <div class="mini-notice"><span aria-hidden="true">✦</span>        <span><strong>طريقة الحساب:</strong> الهيئة المصرية العامة للمساحة · توقيت مصر المحلي، ويتغير تلقائيًا مع التوقيت الصيفي.</span></div>
+      </section>
+
+      <section class="screen" id="screen-qibla" aria-labelledby="qibla-heading">
+        <h1 class="page-title" id="qibla-heading">اتجاه القبلة</h1>
+        <p class="page-subtitle">اتجاه تقريبي من موقعك إلى الكعبة المشرفة. للحصول على أفضل نتيجة، عاير بوصلة الهاتف وأبعده عن المعادن.</p>
+        <div class="panel qibla-layout">
+          <div class="compass-wrap">
+            <div class="compass" id="compass">
+              <span class="north-label">الشمال</span>
+              <div class="compass-needle" id="compass-needle"></div>
+              <span class="compass-center" aria-hidden="true">⌑</span>
+            </div>
+          </div>
+          <div class="bearing-copy">
+            <div class="bearing-caption">زاوية القبلة من الشمال</div>
+            <div class="bearing-value" id="bearing-value">١٣٦°</div>
+            <div class="bearing-caption" id="bearing-detail">من مدينة القاهرة</div>
+            <div class="qibla-actions">
+              <button class="primary-button" id="compass-button" type="button">تفعيل بوصلة الهاتف</button>
+              <button class="secondary-button" id="qibla-location-button" type="button">تحديد موقعي</button>
+            </div>
+            <p class="setting-help" id="compass-status">يعرض السهم اتجاه القبلة بالنسبة إلى الشمال. البوصلة الحية تعتمد على مستشعر الهاتف.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-calendar" aria-labelledby="calendar-heading">
+        <h1 class="page-title" id="calendar-heading">التقويم ومواقيت الشهر</h1>
+        <p class="page-subtitle">جدول شهري لمواقيت الصلاة والليالي بالتاريخ الهجري. تُحسب الأوقات وفق إحداثيات مدينتك.</p>
+        <div class="panel">
+          <div class="table-tools">
+            <div class="month-control">
+              <button id="month-prev" type="button" aria-label="الشهر السابق">‹</button>
+              <strong id="month-label"></strong>
+              <button id="month-next" type="button" aria-label="الشهر التالي">›</button>
+            </div>
+            <button class="secondary-button" id="month-current" type="button">هذا الشهر</button>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>التاريخ</th><th>الهجري</th><th>الفجر</th><th>الشروق</th><th>الظهر</th><th>العصر</th><th>المغرب</th><th>العشاء</th></tr></thead>
+              <tbody id="month-table"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="method-card">التاريخ الهجري المعروض وفق تقويم أم القرى وقد يختلف يومًا بحسب الرؤية المحلية. مواقيت الصلاة محسوبة فلكيًا وفق زوايا الهيئة المصرية العامة للمساحة.</div>
+      </section>
+
+      <section class="screen" id="screen-settings" aria-labelledby="settings-heading">
+        <h1 class="page-title" id="settings-heading">الإعدادات</h1>
+        <p class="page-subtitle">اختر مدينتك واضبط تنبيهات الصلاة بالطريقة التي تناسبك.</p>
+        <div class="settings-list">
+          <div class="setting-row">
+            <div class="setting-main"><div class="setting-title">المحافظة</div><div class="setting-help">اختر المحافظة المصرية</div></div>
+            <select id="governorate-select" aria-label="المحافظة"></select>
+          </div>
+          <div class="setting-row">
+            <div class="setting-main"><div class="setting-title">المدينة</div><div class="setting-help">إحداثيات المدينة أساس حساب المواقيت</div></div>
+            <select id="city-select" aria-label="المدينة"></select>
+          </div>
+          <div class="permission-box">
+            <p><strong id="permission-title">تنبيهات الصلاة</strong><br><span id="permission-status">فعّل الإشعارات لتلقي التنبيهات عند استخدام التطبيق.</span></p>
+            <button class="primary-button" id="permission-button" type="button">تفعيل الإشعارات</button>
+          </div>
+          <div class="setting-row">
+            <div class="setting-main"><div class="setting-title">تذكير قبل الصلاة</div><div class="setting-help">تنبيه يسبق دخول وقت الصلاة</div></div>
+            <select id="reminder-minutes" aria-label="مدة التذكير قبل الصلاة">
+              <option value="0">دون تذكير مسبق</option><option value="5">قبلها بخمس دقائق</option><option value="10">قبلها بعشر دقائق</option><option value="15">قبلها بربع ساعة</option>
+            </select>
+          </div>
+          <div id="prayer-settings"></div>
+          <div class="setting-row">
+            <div class="setting-main"><div class="setting-title">تذكير خاص بالفجر</div><div class="setting-help">تذكير إضافي قبل أذان الفجر بعشرين دقيقة</div></div>
+            <label class="switch"><input id="fajr-reminder" type="checkbox" aria-label="تفعيل التذكير الخاص بالفجر"><span></span></label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-main"><div class="setting-title">نغمة عند دخول الوقت</div><div class="setting-help">نغمة تنبيه قصيرة داخل التطبيق، وليست تسجيلًا للأذان</div></div>
+            <label class="switch"><input id="adhan-sound" type="checkbox" aria-label="تفعيل نغمة التنبيه"><span></span></label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-main"><div class="setting-title">تحديد الموقع تلقائيًا</div><div class="setting-help">يُستخدم موقعك داخل مصر للحساب، ولا يغادر جهازك</div></div>
+            <button class="secondary-button" id="detect-location" type="button">تحديد موقعي</button>
+          </div>
+        </div>
+        <div class="method-card"><strong>طريقة الحساب المعتمدة</strong><br>الهيئة المصرية العامة للمساحة: زاوية الفجر ١٩٫٥°، وزاوية العشاء ١٧٫٥°. يُحسب العصر وفق معامل الظل ١. تُحسب الأوقات محليًا ولا تُستخدم مواقيت عشوائية أو بيانات ثابتة.</div>
+        <div class="method-card"><strong>ملاحظة عن التنبيهات</strong><br>تنبيهات هذا الإصدار تُجدول على الجهاز أثناء فتح التطبيق. قد يوقف النظام أو المتصفح تشغيلها في الخلفية أو عند إغلاق التطبيق؛ لذلك لا نضمن وصولها في هذه الحالات.</div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bottom-nav" aria-label="التنقل الرئيسي">
+    <div class="nav-items">
+      <button class="nav-button active" type="button" data-screen="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3.5 10 8.5-7 8.5 7v9a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19v-9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 20v-6h6v6" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>الرئيسية</button>
+      <button class="nav-button" type="button" data-screen="qibla"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="m15.7 8.3-2.4 5-5 2.4 2.4-5 5-2.4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>القبلة</button>
+      <button class="nav-button" type="button" data-screen="calendar"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M7.5 3v4M16.5 3v4M4 9h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>التقويم</button>
+      <button class="nav-button" type="button" data-screen="settings"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z" stroke="currentColor" stroke-width="1.7"/><path d="m19.4 15 .1.1a1.8 1.8 0 1 1-2.6 2.6l-.1-.1a1.8 1.8 0 0 0-3.1 1.3v.2a1.8 1.8 0 1 1-3.6 0v-.2A1.8 1.8 0 0 0 7 17.6l-.1.1a1.8 1.8 0 1 1-2.6-2.6l.1-.1A1.8 1.8 0 0 0 3.1 12H3a1.8 1.8 0 1 1 0-3.6h.2A1.8 1.8 0 0 0 4.5 5.3l-.1-.1A1.8 1.8 0 1 1 7 2.6l.1.1A1.8 1.8 0 0 0 10.2 1.4v-.2a1.8 1.8 0 1 1 3.6 0v.2a1.8 1.8 0 0 0 3.1 1.3l.1-.1a1.8 1.8 0 1 1 2.6 2.6l-.1.1a1.8 1.8 0 0 0 1.3 3.1h.2a1.8 1.8 0 1 1 0 3.6h-.2a1.8 1.8 0 0 0-1.3 3.1Z" transform="translate(1 1) scale(.92)" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>الإعدادات</button>
+    </div>
+  </nav>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const TIME_ZONE = "Africa/Cairo";
+    const METHOD = { fajr: 19.5, isha: 17.5, asrFactor: 1 };
+    const KAABA = { lat: 21.4225, lon: 39.8262 };
+    const GOVERNORATES = [
+      { name: "القاهرة", cities: [{ name: "القاهرة", lat: 30.0444, lon: 31.2357 }] },
+      { name: "الجيزة", cities: [{ name: "الجيزة", lat: 30.0131, lon: 31.2089 }, { name: "السادس من أكتوبر", lat: 29.9285, lon: 30.9188 }, { name: "الشيخ زايد", lat: 30.0444, lon: 30.9823 }] },
+      { name: "الإسكندرية", cities: [{ name: "الإسكندرية", lat: 31.2001, lon: 29.9187 }, { name: "برج العرب", lat: 30.9167, lon: 29.55 }] },
+      { name: "القليوبية", cities: [{ name: "بنها", lat: 30.4667, lon: 31.1833 }, { name: "شبرا الخيمة", lat: 30.1286, lon: 31.2422 }, { name: "قليوب", lat: 30.1792, lon: 31.205 }] },
+      { name: "المنوفية", cities: [{ name: "شبين الكوم", lat: 30.5586, lon: 31.0106 }, { name: "منوف", lat: 30.4658, lon: 30.9316 }] },
+      { name: "الغربية", cities: [{ name: "طنطا", lat: 30.7865, lon: 31.0004 }, { name: "المحلة الكبرى", lat: 30.9706, lon: 31.1669 }] },
+      { name: "كفر الشيخ", cities: [{ name: "كفر الشيخ", lat: 31.1107, lon: 30.9388 }, { name: "دسوق", lat: 31.1326, lon: 30.6465 }] },
+      { name: "الدقهلية", cities: [{ name: "المنصورة", lat: 31.0409, lon: 31.3785 }, { name: "ميت غمر", lat: 30.7157, lon: 31.259 }] },
+      { name: "دمياط", cities: [{ name: "دمياط", lat: 31.4175, lon: 31.8144 }, { name: "رأس البر", lat: 31.5167, lon: 31.8333 }] },
+      { name: "الشرقية", cities: [{ name: "الزقازيق", lat: 30.5877, lon: 31.502 }, { name: "العاشر من رمضان", lat: 30.2964, lon: 31.7466 }] },
+      { name: "الإسماعيلية", cities: [{ name: "الإسماعيلية", lat: 30.6043, lon: 32.2723 }, { name: "القنطرة شرق", lat: 30.8578, lon: 32.3133 }] },
+      { name: "بورسعيد", cities: [{ name: "بورسعيد", lat: 31.2653, lon: 32.3019 }] },
+      { name: "السويس", cities: [{ name: "السويس", lat: 29.9668, lon: 32.5498 }, { name: "العين السخنة", lat: 29.6, lon: 32.35 }] },
+      { name: "شمال سيناء", cities: [{ name: "العريش", lat: 31.1316, lon: 33.7984 }, { name: "بئر العبد", lat: 31.0167, lon: 32.8833 }] },
+      { name: "جنوب سيناء", cities: [{ name: "الطور", lat: 28.2418, lon: 33.6225 }, { name: "شرم الشيخ", lat: 27.9158, lon: 34.3299 }, { name: "دهب", lat: 28.5091, lon: 34.5136 }] },
+      { name: "مطروح", cities: [{ name: "مرسى مطروح", lat: 31.3543, lon: 27.2373 }, { name: "سيوة", lat: 29.2032, lon: 25.5195 }] },
+      { name: "البحيرة", cities: [{ name: "دمنهور", lat: 31.0341, lon: 30.4682 }, { name: "كفر الدوار", lat: 31.1333, lon: 30.1333 }] },
+      { name: "الفيوم", cities: [{ name: "الفيوم", lat: 29.3084, lon: 30.8428 }] },
+      { name: "بني سويف", cities: [{ name: "بني سويف", lat: 29.0661, lon: 31.0994 }] },
+      { name: "المنيا", cities: [{ name: "المنيا", lat: 28.1099, lon: 30.7503 }, { name: "ملوي", lat: 27.7333, lon: 30.8333 }] },
+      { name: "أسيوط", cities: [{ name: "أسيوط", lat: 27.1809, lon: 31.1837 }] },
+      { name: "سوهاج", cities: [{ name: "سوهاج", lat: 26.5591, lon: 31.6957 }] },
+      { name: "قنا", cities: [{ name: "قنا", lat: 26.1551, lon: 32.716 }, { name: "نجع حمادي", lat: 26.05, lon: 32.25 }] },
+      { name: "الأقصر", cities: [{ name: "الأقصر", lat: 25.6872, lon: 32.6396 }] },
+      { name: "أسوان", cities: [{ name: "أسوان", lat: 24.0889, lon: 32.8998 }, { name: "أبو سمبل", lat: 22.3457, lon: 31.6162 }] },
+      { name: "البحر الأحمر", cities: [{ name: "الغردقة", lat: 27.2579, lon: 33.8116 }, { name: "سفاجا", lat: 26.7491, lon: 33.9389 }, { name: "مرسى علم", lat: 25.0676, lon: 34.878 }] },
+      { name: "الوادي الجديد", cities: [{ name: "الخارجة", lat: 25.439, lon: 30.558 }, { name: "الداخلة", lat: 25.5, lon: 29 }] }
+    ];
+    const PRAYERS = [
+      { id: "fajr", name: "الفجر", symbol: "☀", alertName: "أذان الفجر" },
+      { id: "sunrise", name: "الشروق", symbol: "◌", isSunrise: true },
+      { id: "dhuhr", name: "الظهر", symbol: "◉", alertName: "أذان الظهر" },
+      { id: "asr", name: "العصر", symbol: "◍", alertName: "أذان العصر" },
+      { id: "maghrib", name: "المغرب", symbol: "◐", alertName: "أذان المغرب" },
+      { id: "isha", name: "العشاء", symbol: "☾", alertName: "أذان العشاء" }
+    ];
+    const NOTIFY_PRAYERS = ["fajr", "dhuhr", "asr", "maghrib", "isha"];
+    const STORAGE_KEY = "miaad-eg-v1";
+    const defaults = {
+      governorate: "القاهرة", city: "القاهرة", lat: 30.0444, lon: 31.2357, locationSource: "city",
+      alerts: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true },
+      reminderMinutes: 0, fajrReminder: false, sound: false, month: null
+    };
+    let state;
+    try {
+      state = { ...defaults, ...(JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {}) };
+      state.alerts = { ...defaults.alerts, ...(state.alerts || {}) };
+      if (!Number.isFinite(state.lat) || !Number.isFinite(state.lon)) {
+        state.governorate = defaults.governorate; state.city = defaults.city;
+        state.lat = defaults.lat; state.lon = defaults.lon; state.locationSource = "city";
+      }
+    } catch (error) {
+      console.warn("تعذرت قراءة الإعدادات المحفوظة", error);
+      state = structuredClone(defaults);
+    }
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+    let toastTimer;
+    let installPrompt = null;
+    let liveTimer = null;
+    let lastNotificationCheck = Date.now();
+    const notified = new Set(JSON.parse(sessionStorage.getItem("miaad-alerts-today") || "[]"));
+    let deviceHeading = null;
+    let qiblaBearing = 136;
+
+    function save() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch (error) { console.warn("تعذر حفظ إعدادات مِيعاد", error); showToast("تعذر حفظ الإعدادات على هذا الجهاز."); }
+    }
+    function showToast(message) {
+      const toast = $("#toast"); toast.textContent = message; toast.classList.add("show");
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
+    }
+    function formatNumber(value) { return new Intl.NumberFormat("ar-EG").format(value); }
+    function partsInZone(date, options) {
+      return Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: TIME_ZONE, ...options }).formatToParts(date).map(part => [part.type, part.value]));
+    }
+    function cairoDateKey(date = new Date()) {
+      const p = partsInZone(date, { year: "numeric", month: "2-digit", day: "2-digit" });
+      return `${p.year}-${p.month}-${p.day}`;
+    }
+    function dateKeyParts(key) { const [year, month, day] = key.split("-").map(Number); return { year, month, day }; }
+    function shiftDateKey(key, amount) {
+      const { year, month, day } = dateKeyParts(key);
+      const date = new Date(Date.UTC(year, month - 1, day + amount, 12));
+      return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(date.getUTCDate()).padStart(2, "0")}`;
+    }
+    function offsetAt(epochMilliseconds) {
+      const p = partsInZone(new Date(epochMilliseconds), { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
+      const wall = Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day), Number(p.hour), Number(p.minute), Number(p.second));
+      return (wall - Math.floor(epochMilliseconds / 1000) * 1000) / 60000;
+    }
+    function localDateTimeToEpoch(key, hour, minute) {
+      const { year, month, day } = dateKeyParts(key);
+      const wallTime = Date.UTC(year, month - 1, day, hour, minute, 0);
+      let result = wallTime;
+      for (let i = 0; i < 3; i++) result = wallTime - offsetAt(result) * 60000;
+      return result;
+    }
+    function dayOfYear(year, month, day) { return Math.floor((Date.UTC(year, month - 1, day) - Date.UTC(year, 0, 0)) / 86400000); }
+    function solarParameters(year, month, day) {
+      const n = dayOfYear(year, month, day);
+      const gamma = 2 * Math.PI / 365 * (n - 1);
+      const equation = 229.18 * (0.000075 + 0.001868 * Math.cos(gamma) - 0.032077 * Math.sin(gamma) - 0.014615 * Math.cos(2 * gamma) - 0.040849 * Math.sin(2 * gamma));
+      const declination = 0.006918 - 0.399912 * Math.cos(gamma) + 0.070257 * Math.sin(gamma) - 0.006758 * Math.cos(2 * gamma) + 0.000907 * Math.sin(2 * gamma) - 0.002697 * Math.cos(3 * gamma) + 0.00148 * Math.sin(3 * gamma);
+      return { equation, declination };
+    }
+    function hourAngle(latitude, declination, altitude) {
+      const phi = latitude * Math.PI / 180;
+      const cosine = (Math.sin(altitude * Math.PI / 180) - Math.sin(phi) * Math.sin(declination)) / (Math.cos(phi) * Math.cos(declination));
+      if (!Number.isFinite(cosine) || cosine < -1 || cosine > 1) return null;
+      return Math.acos(cosine) * 180 / Math.PI / 15;
+    }
+    function calculatePrayerTimes(dateKey = cairoDateKey(), lat = state.lat, lon = state.lon) {
+      const { year, month, day } = dateKeyParts(dateKey);
+      const solar = solarParameters(year, month, day);
+      const epochAtNoonUtc = Date.UTC(year, month - 1, day, 12);
+      const zoneOffsetHours = offsetAt(epochAtNoonUtc) / 60;
+      const noon = 12 - (lon * 4 + solar.equation - zoneOffsetHours * 60) / 60;
+      const fajrAngle = hourAngle(lat, solar.declination, -METHOD.fajr);
+      const ishaAngle = hourAngle(lat, solar.declination, -METHOD.isha);
+      const sunriseAngle = hourAngle(lat, solar.declination, -0.833);
+      const phi = lat * Math.PI / 180;
+      const asrAltitude = Math.atan(1 / (METHOD.asrFactor + Math.tan(Math.abs(phi - solar.declination)))) * 180 / Math.PI;
+      const asrAngle = hourAngle(lat, solar.declination, asrAltitude);
+      if ([fajrAngle, ishaAngle, sunriseAngle, asrAngle].some(value => value === null)) throw new Error("تعذر حساب المواقيت لهذا الموقع والتاريخ.");
+      return {
+        fajr: noon - fajrAngle,
+        sunrise: noon - sunriseAngle,
+        dhuhr: noon + 1 / 60,
+        asr: noon + asrAngle,
+        maghrib: noon + sunriseAngle,
+        isha: noon + ishaAngle
+      };
+    }
+    function timeParts(decimalHours) {
+      const minutes = ((Math.round(decimalHours * 60) % 1440) + 1440) % 1440;
+      return { hour: Math.floor(minutes / 60), minute: minutes % 60 };
+    }
+    function formatClock(decimalHours) {
+      const { hour, minute } = timeParts(decimalHours);
+      const date = new Date(Date.UTC(2020, 0, 1, hour, minute));
+      return new Intl.DateTimeFormat("ar-EG", { timeZone: "UTC", hour: "numeric", minute: "2-digit" }).format(date);
+    }
+    function dateLabel(date, calendar = "gregory", options = {}) {
+      return new Intl.DateTimeFormat(calendar === "hijri" ? "ar-EG-u-ca-islamic-umalqura" : "ar-EG", {
+        timeZone: TIME_ZONE, calendar: calendar === "hijri" ? "islamic-umalqura" : "gregory", ...options
+      }).format(date);
+    }
+    function displayDateForKey(key, calendar, options) {
+      const { year, month, day } = dateKeyParts(key);
+      const noonUtc = new Date(Date.UTC(year, month - 1, day, 12));
+      return dateLabel(noonUtc, calendar, options);
+    }
+    function prayerName(id) { return PRAYERS.find(prayer => prayer.id === id)?.name || id; }
+    function getUpcomingPrayer(now = Date.now()) {
+      const todayKey = cairoDateKey(new Date(now));
+      const today = calculatePrayerTimes(todayKey);
+      for (const id of NOTIFY_PRAYERS) {
+        const { hour, minute } = timeParts(today[id]);
+        const at = localDateTimeToEpoch(todayKey, hour, minute);
+        if (at > now) return { id, name: prayerName(id), key: todayKey, decimal: today[id], at };
+      }
+      const nextKey = shiftDateKey(todayKey, 1);
+      const tomorrow = calculatePrayerTimes(nextKey);
+      const { hour, minute } = timeParts(tomorrow.fajr);
+      return { id: "fajr", name: "الفجر", key: nextKey, decimal: tomorrow.fajr, at: localDateTimeToEpoch(nextKey, hour, minute) };
+    }
+    function haversineDistance(a, b) {
+      const rad = value => value * Math.PI / 180;
+      const dLat = rad(b.lat - a.lat), dLon = rad(b.lon - a.lon);
+      const x = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
+      return 6371 * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+    }
+    function closestEgyptianCity(lat, lon) {
+      let match = null;
+      for (const governorate of GOVERNORATES) for (const city of governorate.cities) {
+        const distance = haversineDistance({ lat, lon }, city);
+        if (!match || distance < match.distance) match = { governorate, city, distance };
+      }
+      return match && match.distance < 180 ? match : null;
+    }
+    function updateCityLabel() {
+      $("#city-label").textContent = state.city;
+      $("#today-summary").textContent = `توقيت مدينة ${state.city} · توقيت مصر`;
+      $("#next-location").textContent = `${state.city} · توقيت مصر`;
+    }
+    function renderDates() {
+      const now = new Date();
+      $("#gregorian-date").textContent = dateLabel(now, "gregory", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+      $("#hijri-date").textContent = dateLabel(now, "hijri", { year: "numeric", month: "long", day: "numeric" }) + " هـ";
+    }
+    function renderPrayerList(now = Date.now()) {
+      const key = cairoDateKey(new Date(now));
+      const times = calculatePrayerTimes(key);
+      const next = getUpcomingPrayer(now);
+      $("#prayer-list").innerHTML = PRAYERS.map(prayer => {
+        const value = times[prayer.id];
+        const isNext = prayer.id === next.id;
+        const epoch = localDateTimeToEpoch(key, ...Object.values(timeParts(value)));
+        const passed = !prayer.isSunrise && epoch < now && !isNext;
+        return `<div class="prayer-row ${isNext ? "next" : ""} ${passed ? "passed" : ""} ${prayer.isSunrise ? "sunrise-row" : ""}">
+          <div class="prayer-title"><span class="prayer-symbol" aria-hidden="true">${prayer.symbol}</span><span>${prayer.name}</span></div>
+          <span class="prayer-note">${isNext ? "الصلاة القادمة" : prayer.isSunrise ? "وقت الشروق" : ""}</span>
+          <time class="prayer-time">${formatClock(value)}</time>
+        </div>`;
+      }).join("");
+      $("#next-name").textContent = next.name;
+      $("#next-time").textContent = `${next.key === key ? "اليوم" : "غدًا"} · ${formatClock(next.decimal)}`;
+      const remaining = Math.max(0, next.at - now);
+      const hours = Math.floor(remaining / 3600000);
+      const minutes = Math.floor((remaining % 3600000) / 60000);
+      const seconds = Math.floor((remaining % 60000) / 1000);
+      $("#countdown").textContent = `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+      $("#countdown").setAttribute("aria-label", `متبقٍ ${formatNumber(hours)} ساعة و${formatNumber(minutes)} دقيقة`);
+      updateCityLabel();
+    }
+    function renderMonth() {
+      const todayKey = cairoDateKey();
+      const selectedMonth = state.month || todayKey.slice(0, 7);
+      state.month = selectedMonth;
+      const [year, month] = selectedMonth.split("-").map(Number);
+      const monthStart = new Date(Date.UTC(year, month - 1, 15, 12));
+      $("#month-label").textContent = dateLabel(monthStart, "gregory", { year: "numeric", month: "long" });
+      const numberOfDays = new Date(Date.UTC(year, month, 0)).getUTCDate();
+      let rows = "";
+      for (let day = 1; day <= numberOfDays; day++) {
+        const key = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        const times = calculatePrayerTimes(key);
+        const hijri = displayDateForKey(key, "hijri", { day: "numeric", month: "short" });
+        rows += `<tr class="${key === todayKey ? "today-row" : ""}"><td>${formatNumber(day)}</td><td>${hijri}</td>${PRAYERS.map(prayer => `<td>${formatClock(times[prayer.id])}</td>`).join("")}</tr>`;
+      }
+      $("#month-table").innerHTML = rows;
+      save();
+    }
+    function calculateQibla() {
+      const lat = state.lat * Math.PI / 180, lon = state.lon * Math.PI / 180;
+      const targetLat = KAABA.lat * Math.PI / 180, targetLon = KAABA.lon * Math.PI / 180;
+      const y = Math.sin(targetLon - lon);
+      const x = Math.cos(lat) * Math.tan(targetLat) - Math.sin(lat) * Math.cos(targetLon - lon);
+      qiblaBearing = (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+      $("#bearing-value").textContent = `${formatNumber(Math.round(qiblaBearing))}°`;
+      $("#bearing-detail").textContent = `من مدينة ${state.city}`;
+      updateCompass();
+    }
+    function updateCompass() {
+      const angle = qiblaBearing - (deviceHeading ?? 0);
+      $("#compass-needle").style.transform = `rotate(${angle}deg)`;
+    }
+    function showScreen(name) {
+      $$(".screen").forEach(screen => screen.classList.toggle("active", screen.id === `screen-${name}`));
+      $$(".nav-button").forEach(button => {
+        const active = button.dataset.screen === name;
+        button.classList.toggle("active", active);
+        if (active) button.setAttribute("aria-current", "page"); else button.removeAttribute("aria-current");
+      });
+      if (name === "calendar") renderMonth();
+      if (name === "qibla") calculateQibla();
+      if (name === "settings") renderSettings();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function fillGovernorates() {
+      $("#governorate-select").innerHTML = GOVERNORATES.map(item => `<option value="${item.name}">${item.name}</option>`).join("");
+      $("#governorate-select").value = GOVERNORATES.some(item => item.name === state.governorate) ? state.governorate : "القاهرة";
+      fillCities();
+    }
+    function fillCities() {
+      const governorate = GOVERNORATES.find(item => item.name === $("#governorate-select").value) || GOVERNORATES[0];
+      $("#city-select").innerHTML = governorate.cities.map(city => `<option value="${city.name}">${city.name}</option>`).join("");
+      const selected = governorate.cities.find(city => city.name === state.city) || governorate.cities[0];
+      $("#city-select").value = selected.name;
+      if (selected.name !== state.city || state.governorate !== governorate.name) {
+        state.governorate = governorate.name; state.city = selected.name;
+        state.lat = selected.lat; state.lon = selected.lon; state.locationSource = "city";
+      }
+    }
+    function setCity(governorate, city, persist = true) {
+      state.governorate = governorate.name; state.city = city.name;
+      state.lat = city.lat; state.lon = city.lon; state.locationSource = "city";
+      if (persist) save();
+      updateCityLabel(); renderPrayerList(); calculateQibla();
+      if ($("#screen-calendar").classList.contains("active")) renderMonth();
+    }
+    function requestLocation() {
+      if (!navigator.geolocation) { showToast("خدمة تحديد الموقع غير متاحة في هذا المتصفح."); return; }
+      showToast("جارٍ تحديد موقعك داخل مصر…");
+      navigator.geolocation.getCurrentPosition(position => {
+        const { latitude: lat, longitude: lon } = position.coords;
+        const closest = closestEgyptianCity(lat, lon);
+        const insideEgypt = lat >= 21.7 && lat <= 32.2 && lon >= 24.5 && lon <= 37.2;
+        if (!insideEgypt || !closest) { showToast("يبدو أن موقعك خارج مصر؛ اختر مدينة مصرية يدويًا."); return; }
+        state.governorate = closest.governorate.name; state.city = closest.city.name;
+        state.lat = lat; state.lon = lon; state.locationSource = "gps";
+        $("#governorate-select").value = state.governorate; fillCities();
+        save(); renderDates(); renderPrayerList(); calculateQibla();
+        if ($("#screen-calendar").classList.contains("active")) renderMonth();
+        showToast(`تم تحديد موقعك قرب ${closest.city.name}.`);
+      }, error => {
+        const messages = { 1: "لم يُسمح بالوصول للموقع. اختر المدينة يدويًا.", 2: "تعذر تحديد الموقع. تحقق من إعدادات الهاتف.", 3: "انتهت مهلة تحديد الموقع؛ حاول مرة أخرى." };
+        showToast(messages[error.code] || "تعذر تحديد موقعك؛ اختر المدينة يدويًا.");
+      }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 300000 });
+    }
+    function renderSettings() {
+      $("#governorate-select").value = state.governorate;
+      fillCities();
+      $("#city-select").value = state.city;
+      $("#reminder-minutes").value = String(state.reminderMinutes);
+      $("#fajr-reminder").checked = Boolean(state.fajrReminder);
+      $("#adhan-sound").checked = Boolean(state.sound);
+      $("#prayer-settings").innerHTML = NOTIFY_PRAYERS.map(id => `<div class="setting-row">
+        <div class="setting-main"><div class="setting-title">تنبيه ${prayerName(id)}</div><div class="setting-help">إشعار عند دخول الوقت المحدد</div></div>
+        <label class="switch"><input type="checkbox" data-alert="${id}" aria-label="تنبيه ${prayerName(id)}" ${state.alerts[id] ? "checked" : ""}><span></span></label>
+      </div>`).join("");
+      $$("#prayer-settings [data-alert]").forEach(input => input.addEventListener("change", () => {
+        state.alerts[input.dataset.alert] = input.checked; save();
+      }));
+      updatePermissionStatus();
+    }
+    function updatePermissionStatus() {
+      const supported = "Notification" in window;
+      const permission = supported ? Notification.permission : "unsupported";
+      $("#permission-title").textContent = permission === "granted" ? "الإشعارات مفعّلة" : "تنبيهات الصلاة";
+      $("#permission-status").textContent = permission === "granted"
+        ? "سيرسل التطبيق التنبيهات المفعّلة أثناء تشغيله."
+        : permission === "denied" ? "الإشعارات محظورة؛ غيّر الإذن من إعدادات المتصفح."
+        : supported ? "فعّل الإشعارات لتلقي التنبيهات أثناء فتح التطبيق."
+        : "هذا المتصفح لا يدعم إشعارات الويب.";
+      $("#permission-button").textContent = permission === "granted" ? "تم التفعيل" : permission === "denied" ? "إعدادات المتصفح" : "تفعيل الإشعارات";
+      $("#permission-button").disabled = permission === "granted" || permission === "denied" || !supported;
+    }
+    function playChime() {
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const context = new AudioContext();
+        [660, 880].forEach((frequency, index) => {
+          const oscillator = context.createOscillator(), gain = context.createGain();
+          oscillator.frequency.value = frequency; oscillator.type = "sine";
+          gain.gain.setValueAtTime(0.0001, context.currentTime + index * .2);
+          gain.gain.exponentialRampToValueAtTime(.12, context.currentTime + index * .2 + .03);
+          gain.gain.exponentialRampToValueAtTime(.0001, context.currentTime + index * .2 + .25);
+          oscillator.connect(gain); gain.connect(context.destination);
+          oscillator.start(context.currentTime + index * .2); oscillator.stop(context.currentTime + index * .2 + .27);
+        });
+        setTimeout(() => context.close(), 900);
+      } catch (error) { console.warn("تعذر تشغيل نغمة التنبيه", error); }
+    }
+    function sendAlert(title, body, key, withSound = false) {
+      if (notified.has(key)) return;
+      notified.add(key);
+      try { sessionStorage.setItem("miaad-alerts-today", JSON.stringify([...notified])); } catch {}
+      if (withSound && state.sound) playChime();
+      if ("Notification" in window && Notification.permission === "granted") {
+        navigator.serviceWorker?.ready.then(registration => registration.showNotification(title, {
+          body, icon: "./icons/icon-192.png", badge: "./icons/icon-192.png", tag: key,
+          dir: "rtl", lang: "ar", timestamp: Date.now(),
+          data: { url: "./" }
+        })).catch(error => console.warn("تعذر عرض إشعار الصلاة", error));
+      } else {
+        showToast(`${title} · ${body}`);
+      }
+    }
+    function checkPrayerAlerts(now = Date.now()) {
+      const start = lastNotificationCheck;
+      const end = now;
+      if (start - end > 90_000) { lastNotificationCheck = now; return; }
+      const reminder = Number(state.reminderMinutes) || 0;
+      const keys = [cairoDateKey(new Date(now)), shiftDateKey(cairoDateKey(new Date(now)), 1)];
+      for (const dayKey of keys) {
+        const times = calculatePrayerTimes(dayKey);
+        for (const id of NOTIFY_PRAYERS) {
+          const { hour, minute } = timeParts(times[id]);
+          const prayerAt = localDateTimeToEpoch(dayKey, hour, minute);
+          const prayerEnabled = Boolean(state.alerts[id]);
+          if (prayerEnabled && prayerAt > start && prayerAt <= end) {
+            sendAlert(`حان الآن وقت ${prayerName(id)}`, `مواقيت الصلاة في ${state.city}`, `${dayKey}-${id}-prayer`, true);
+          }
+          const reminderAt = prayerAt - reminder * 60_000;
+          if (reminder > 0 && prayerEnabled && reminderAt > start && reminderAt <= end) {
+            sendAlert(`اقترب وقت ${prayerName(id)}`, `باقٍ ${formatNumber(reminder)} دقائق على دخول الوقت.`, `${dayKey}-${id}-reminder`);
+          }
+          if (id === "fajr" && state.fajrReminder) {
+            const fajrReminderAt = prayerAt - 20 * 60_000;
+            if (fajrReminderAt > start && fajrReminderAt <= end) {
+              sendAlert("تذكير صلاة الفجر", `باقٍ ${formatNumber(20)} دقيقة على أذان الفجر في ${state.city}.`, `${dayKey}-fajr-special`);
+            }
+          }
+        }
+      }
+      lastNotificationCheck = now;
+    }
+    function startLiveUpdates() {
+      renderDates(); renderPrayerList();
+      if (liveTimer) clearInterval(liveTimer);
+      liveTimer = setInterval(() => {
+        const now = Date.now();
+        if (cairoDateKey(new Date(now)) !== lastRenderedDay) {
+          lastRenderedDay = cairoDateKey(new Date(now)); renderDates(); renderMonth();
+        }
+        renderPrayerList(now); checkPrayerAlerts(now);
+      }, 1000);
+    }
+    let lastRenderedDay = cairoDateKey();
+
+    $$(".nav-button").forEach(button => button.addEventListener("click", () => showScreen(button.dataset.screen)));
+    $("#city-button").addEventListener("click", () => showScreen("settings"));
+    $("#today-refresh").addEventListener("click", () => { renderDates(); renderPrayerList(); showToast("تم تحديث مواقيت اليوم."); });
+    $("#governorate-select").addEventListener("change", () => {
+      state.governorate = $("#governorate-select").value;
+      const governorate = GOVERNORATES.find(item => item.name === state.governorate) || GOVERNORATES[0];
+      const city = governorate.cities[0]; state.city = city.name; state.lat = city.lat; state.lon = city.lon; state.locationSource = "city";
+      fillCities(); save(); renderPrayerList(); calculateQibla();
+      if ($("#screen-calendar").classList.contains("active")) renderMonth();
+    });
+    $("#city-select").addEventListener("change", () => {
+      const governorate = GOVERNORATES.find(item => item.name === $("#governorate-select").value) || GOVERNORATES[0];
+      const city = governorate.cities.find(item => item.name === $("#city-select").value) || governorate.cities[0];
+      setCity(governorate, city);
+    });
+    $("#detect-location").addEventListener("click", requestLocation);
+    $("#qibla-location-button").addEventListener("click", requestLocation);
+    $("#reminder-minutes").addEventListener("change", () => { state.reminderMinutes = Number($("#reminder-minutes").value); save(); });
+    $("#fajr-reminder").addEventListener("change", () => { state.fajrReminder = $("#fajr-reminder").checked; save(); });
+    $("#adhan-sound").addEventListener("change", () => { state.sound = $("#adhan-sound").checked; save(); if (state.sound) { playChime(); showToast("هذه نغمة تنبيه قصيرة وليست تسجيلًا للأذان."); } });
+    $("#permission-button").addEventListener("click", async () => {
+      if (!("Notification" in window)) { showToast("الإشعارات غير مدعومة في هذا المتصفح."); return; }
+      try {
+        const permission = await Notification.requestPermission();
+        updatePermissionStatus();
+        showToast(permission === "granted" ? "تم تفعيل الإشعارات." : permission === "denied" ? "لم يتم السماح بالإشعارات." : "لم يتغير إذن الإشعارات.");
+      } catch (error) { console.error("تعذر طلب إذن الإشعارات", error); showToast("تعذر تفعيل الإشعارات."); }
+    });
+    $("#month-prev").addEventListener("click", () => {
+      const [year, month] = state.month.split("-").map(Number);
+      const date = new Date(Date.UTC(year, month - 2, 1));
+      state.month = `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`; renderMonth();
+    });
+    $("#month-next").addEventListener("click", () => {
+      const [year, month] = state.month.split("-").map(Number);
+      const date = new Date(Date.UTC(year, month, 1));
+      state.month = `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`; renderMonth();
+    });
+    $("#month-current").addEventListener("click", () => { state.month = cairoDateKey().slice(0, 7); renderMonth(); });
+    $("#compass-button").addEventListener("click", async () => {
+      try {
+        if (typeof DeviceOrientationEvent === "undefined") { showToast("مستشعر البوصلة غير متاح على هذا الجهاز."); return; }
+        if (typeof DeviceOrientationEvent.requestPermission === "function") {
+          const permission = await DeviceOrientationEvent.requestPermission();
+          if (permission !== "granted") { showToast("لم يُسمح باستخدام مستشعر البوصلة."); return; }
+        }
+        window.addEventListener("deviceorientationabsolute", handleOrientation, true);
+        window.addEventListener("deviceorientation", handleOrientation, true);
+        $("#compass-status").textContent = "البوصلة نشطة؛ دوّر الهاتف حتى يشير رأس السهم إلى القبلة.";
+        $("#compass-button").textContent = "البوصلة نشطة";
+      } catch (error) { console.error("تعذر تفعيل البوصلة", error); showToast("تعذر تفعيل البوصلة على هذا الجهاز."); }
+    });
+    function handleOrientation(event) {
+      const heading = Number.isFinite(event.webkitCompassHeading) ? event.webkitCompassHeading : Number.isFinite(event.alpha) ? (360 - event.alpha) % 360 : null;
+      if (heading !== null) { deviceHeading = heading; updateCompass(); }
+    }
+    window.addEventListener("beforeinstallprompt", event => { event.preventDefault(); installPrompt = event; });
+    $("#install-button").addEventListener("click", async () => {
+      if (!installPrompt) { showToast("من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»."); return; }
+      await installPrompt.prompt();
+      const { outcome } = await installPrompt.userChoice;
+      showToast(outcome === "accepted" ? "يجري تثبيت مِيعاد على جهازك." : "يمكنك تثبيت التطبيق من قائمة المتصفح.");
+      installPrompt = null;
+    });
+    window.addEventListener("appinstalled", () => { $("#install-button").hidden = true; showToast("تم تثبيت مِيعاد."); });
+    window.addEventListener("focus", () => { lastNotificationCheck = Date.now(); renderPrayerList(); });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) { lastNotificationCheck = Date.now(); renderDates(); renderPrayerList(); } });
+
+    fillGovernorates();
+    $("#governorate-select").value = state.governorate;
+    fillCities();
+    if (state.locationSource === "gps") { state.lat = Number(state.lat); state.lon = Number(state.lon); }
+    updateCityLabel();
+    calculateQibla();
+    startLiveUpdates();
+    renderSettings();
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./service-worker.js").catch(error => console.error("تعذر تفعيل العمل دون اتصال", error));
+    }
+    setTimeout(() => $("#loading-overlay").classList.add("hidden"), 220);
+    setTimeout(() => $("#loading-overlay").remove(), 500);
+    let locationPrompted = false;
+    try { locationPrompted = localStorage.getItem("miaad-location-requested") === "yes"; }
+    catch (error) { console.warn("تعذر قراءة تفضيل الموقع", error); }
+    if (state.locationSource !== "gps" && !locationPrompted) {
+      try { localStorage.setItem("miaad-location-requested", "yes"); }
+      catch (error) { console.warn("تعذر حفظ تفضيل الموقع", error); }
+      setTimeout(requestLocation, 800);
+    }
+  </script>
+</body>
+</html>
